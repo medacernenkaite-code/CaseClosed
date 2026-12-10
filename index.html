@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaseClosed</title>
+<meta name="claude:search" content="CaseClosed investigates an advertisement that is already running: a photo of a physical ad or a screenshot of a digital one, plus its start date, cost and results. It lists strengths and evidence against the ad and gives a verdict: cleared to keep, under investigation (test more) or case closed. A closed case opens a new lead: replacement ad concepts with visuals, plus prices and places for physical and digital ads in a city within a budget. It is styled as a night crime scene with caution tape, evidence markers, manila case files and rubber stamps.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool with a playful noir edge: plain verdicts, crime-scene staging
+   IDEA a night crime scene and the detective's case file: the ad is the evidence, the verdict is a rubber stamp
+   PICTURE hero: the ad lying on asphalt in a chalk outline, numbered evidence markers, an exhibit tag with its score, a CASE CLOSED stamp, caution tape across the corners
+   COLOUR asphalt ground, chalk ink, caution-tape yellow leads, evidence red for closed cases, manila for case files, police blue for links
+   TYPE Anton display + IBM Plex Sans text + Special Elite for tags and stamps
+   LAYOUT hero: tape band, then title left and scene right; Start now: manila case file left, findings right; phone stacks title, scene, buttons */
+:root{color-scheme:dark;--bg:#121316;--ink:#f1efe8;--mute:#aaa79d;--line:#363840;--panel:#1b1c21;--tape:#ffd60a;--red:#ef4444;--manila:#e9d9ad;--blue:#7cc0ff;--go:#34c97b;--stop:#ef4444;--focus:#ffd60a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:#0c0d0f;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(5vw,16px);border-bottom:3px solid var(--tape)}
+.logo{display:flex;align-items:center;gap:10px;font:400 26px/1 Anton,Impact,sans-serif;letter-spacing:.01em;color:var(--ink);text-decoration:none}
+.logo img{height:32px;width:auto;flex:none}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;align-items:center}
+nav a{color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:600}
+nav a:hover{background:var(--panel)}
+nav a.cta{background:var(--tape);color:#111}
+h1{font:400 clamp(40px,5.6vw,68px)/1.02 Anton,Impact,sans-serif;letter-spacing:.005em;margin:0 0 18px;text-wrap:balance}
+h2{font:400 clamp(30px,3.4vw,44px)/1.05 Anton,Impact,sans-serif;letter-spacing:.005em;margin:0 0 8px;text-wrap:balance}
+h3{margin:0 0 8px;font:400 20px/1.25 "Special Elite",monospace}
+.lede{color:var(--mute);max-width:64ch;margin:0 0 22px;font-size:17px}
+.tape{background:var(--tape);color:#111;font:400 20px/1 Anton,Impact,sans-serif;letter-spacing:.08em;white-space:nowrap;overflow:hidden;padding:10px 0;border-block:3px solid #111;box-shadow:0 8px 18px rgba(0,0,0,.45);user-select:none}
+.tape span{padding-right:.6em}
+.tape.tilt{transform:rotate(-1.2deg);margin-inline:-2vw}
+.tape.sm{font-size:16px;padding:7px 0;box-shadow:none;margin-bottom:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(20px,3vw,40px)}
+.hero .lede{color:var(--ink);font-size:clamp(17px,1.6vw,19px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:18px}
+.hero svg text.tw{font-family:"Special Elite",monospace}
+.hero svg text.an{font-family:Anton,Impact,sans-serif}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:6px;padding:12px 20px;min-height:46px;font:700 16px "IBM Plex Sans",sans-serif;cursor:pointer;background:var(--tape);color:#111;text-decoration:none;box-shadow:0 3px 0 #8a7400}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8a7400}.btn:disabled{opacity:.5;cursor:wait}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.btn.wide{width:100%;margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:8px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:8px;align-content:start}
+.step p{margin:0}
+.step ul{margin:4px 0 0;padding-left:20px}
+.n{width:46px;height:42px;display:grid;place-items:end center;padding-bottom:4px;font:400 24px/1 Anton,Impact,sans-serif;color:#111;background:var(--tape);clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.n.red{background:var(--red)}
+.panel{--bg:#fbf6e6;--ink:#2a2418;--mute:#65593f;--line:#c4b282;--focus:#b4231f;background:var(--manila);color:var(--ink);border-radius:4px 12px 12px 12px;padding:18px;position:relative;margin-top:30px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.panel::before{content:attr(data-tab);position:absolute;left:0;top:-28px;height:28px;padding:5px 16px 0;background:var(--manila);border-radius:8px 8px 0 0;font:400 15px "Special Elite",monospace;color:#2a2418}
+.drop{position:relative;display:block;border:2px dashed #8d7a4c;border-radius:8px;padding:16px;text-align:center;cursor:pointer;background:var(--bg)}
+.drop:hover,.drop.on{background:#fff}
+.drop b{display:block;font-size:17px}.drop small{color:var(--mute)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.prev{display:flex;gap:12px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
+.prev img{width:72px;height:72px;object-fit:cover;border:5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transform:rotate(-3deg)}
+.prev span{flex:1;overflow-wrap:anywhere}
+.prev button{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:600 14px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 12px;cursor:pointer}
+.field{display:grid;gap:4px;margin-top:12px}
+.field label,.lab{font-size:14px;font-weight:600}
+input[type=text],input[type=url],input[type=number],input[type=date],select,textarea{font:16px "IBM Plex Sans",sans-serif;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+textarea{min-height:80px;resize:vertical;line-height:1.45}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.g3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--ink);font:600 15px "IBM Plex Sans",sans-serif;padding:10px 8px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+details{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+details[open]{padding-bottom:12px}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.aistat{font-size:14px;margin:12px 0 0;padding:10px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.aistat.ok{border-color:#1f8a52;color:var(--ink)}
+.aistat.bad{border-color:#b4231f;color:var(--ink)}
+.tool{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;align-items:start}
+.out{display:grid;gap:18px;margin-top:30px}
+.stepbar{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.stepbar span{padding:8px 14px;border-radius:6px;border:1px solid var(--line);font:400 16px "Special Elite",monospace}
+.stepbar span.on{background:var(--tape);color:#111;border-color:var(--tape)}
+.stepbar span.lock{color:var(--mute)}
+.box{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--panel)}
+.box p{margin:6px 0}
+.box ul,.box ol{margin:4px 0 0;padding-left:20px}
+.box li{margin-bottom:8px}
+.top{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) minmax(0,320px);gap:20px;align-items:center}
+.top img{width:100%;max-height:300px;object-fit:contain;background:#fff;padding:8px 8px 26px;transform:rotate(-2deg);box-shadow:0 8px 20px rgba(0,0,0,.5);display:block}
+.big{font:400 clamp(60px,7vw,88px)/1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+.big small{font:400 22px "Special Elite",monospace;color:var(--mute)}
+.verdict{display:inline-block;font:400 22px/1.15 "Special Elite",monospace;text-transform:uppercase;padding:8px 14px;border:4px solid currentColor;border-radius:6px;margin:12px 0 8px;transform:rotate(-3deg);background:color-mix(in srgb,currentColor 10%,transparent)}
+.v-KEEP{color:var(--go)}
+.v-TEST{color:var(--tape)}
+.v-DELETE{color:var(--red)}
+.v-INSUFFICIENT{color:var(--mute)}
+.radar svg{width:100%;height:auto;display:block}
+.radar svg text{font:600 13px "IBM Plex Sans",Arial,sans-serif;fill:var(--ink)}
+.sub{font-size:14px;color:var(--mute)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:8px 0}
+.metric{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.metric b{display:block;font:400 24px Anton,Impact,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.metric span{font-size:13px;color:var(--mute)}
+.crit{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.crit:last-child{border-bottom:0}
+.crit .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.crit .row b{font:400 24px Anton,Impact,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.crit p{margin:2px 0 0;font-size:15px}
+.meter{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:9px}
+.na{color:var(--mute);font-style:italic}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.note{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.note:last-child{border-bottom:0}
+.lvl{font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;white-space:nowrap;margin-top:3px}
+.lvl.high{background:var(--red);color:#fff}.lvl.med{background:var(--tape);color:#111}.lvl.info{background:var(--line);color:var(--ink)}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--tape);border-radius:50%;animation:sp .9s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading{display:flex;gap:14px;align-items:center}
+.err{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 10%,var(--panel));border-radius:10px;padding:16px 18px}
+.lock{border:2px dashed var(--line);border-radius:10px;padding:0 22px 22px;color:var(--mute);overflow:hidden}
+.lock .tape{margin:0 -22px 16px}
+.lock b{color:var(--ink)}
+#step2{margin-top:48px;padding-top:30px;border-top:2px dashed var(--line)}
+.concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.concept{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+.concept svg{display:block;width:100%;height:auto;background:var(--bg)}
+.concept .body{padding:14px 16px 16px;display:grid;gap:6px}
+.concept .body p{margin:0;font-size:15px}
+.k{font-size:13px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.p{white-space:nowrap;font-variant-numeric:tabular-nums}
+.src a{color:var(--blue)}
+.tagx{font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;border:1px solid var(--line);white-space:nowrap}
+.tagx.ok{border-color:var(--go);color:var(--go)}
+.plan .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.plan .r b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.plan .bar{grid-column:1/-1;height:10px;background:var(--line);border-radius:4px;overflow:hidden}
+.plan .bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--tape) 0 10px,#d9b600 10px 20px)}
+.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:10px}
+.hcard{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--panel)}
+.hcard.on{border-color:var(--tape);box-shadow:0 0 0 1px var(--tape)}
+.hcard img{width:60px;height:60px;object-fit:cover;border:3px solid #fff}
+.hcard button{background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;min-height:44px}
+.hcard .x{color:var(--mute);padding:0 8px;min-width:44px;text-align:center}
+.hide{display:none!important}
+footer{border-top:3px solid var(--tape);color:var(--mute);font-size:14px;background:#0c0d0f}
+@media(max-width:1100px){.top{grid-template-columns:minmax(0,170px) minmax(0,1fr)}.top .radar{grid-column:1/-1;max-width:440px;justify-self:center;width:100%}}
+@media(max-width:900px){.tool,.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.g2,.g3{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}.top img{max-height:240px;width:auto;max-width:80%;justify-self:center}.radar svg text{font-size:20px}nav a{padding:8px}.tape{font-size:16px}table{font-size:13px}th,td{padding:8px 4px}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#home"><img src="logo.png" alt="" width="53" height="32">CaseClosed</a>
+  <nav><a href="#how">How it works</a><a href="#history-sec">Case archive</a><a class="cta" href="#start">Start now</a></nav>
+</header>
+
+<section id="home">
+  <div class="tape tilt" aria-hidden="true"><span>CASE OPEN · DO NOT CROSS ·</span><span>CASE OPEN · DO NOT CROSS ·</span><span>CASE OPEN · DO NOT CROSS ·</span><span>CASE OPEN · DO NOT CROSS ·</span><span>CASE OPEN · DO NOT CROSS ·</span><span>CASE OPEN · DO NOT CROSS ·</span></div>
+  <div class="band" style="padding-top:0"><div class="wrap hero">
+  <div>
+    <h1>We investigate your ads and give you AI solutions</h1>
+    <p class="lede">Bring in an ad that is already running. CaseClosed's AI examines the evidence: the creative, what it has cost and the results so far. Then it gives a plain verdict: keep it, test it more, or close the case. When a case is closed, it opens a new lead with fresh ad ideas, visuals, and where to run them in your city with prices for physical and digital ads.</p>
+    <div class="acts"><a class="btn" href="#start">Start now</a><a class="btn ghost" href="#how">How it works</a></div>
+  </div>
+  <svg viewBox="0 0 560 460" role="img" aria-label="An ad lying on asphalt inside a chalk outline, with numbered evidence markers, an exhibit tag reading 37 out of 100, a red Case closed stamp and caution tape across the corners">
+    <defs>
+      <pattern id="asph" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#1d1f24"/><circle cx="6" cy="9" r="1.3" fill="#2d3037"/><circle cx="27" cy="17" r="1" fill="#2a2d33"/><circle cx="15" cy="32" r="1.5" fill="#26282e"/><circle cx="35" cy="35" r=".9" fill="#33363d"/></pattern>
+      <radialGradient id="beam" cx=".44" cy=".52" r=".55"><stop offset="0" stop-color="#fff3c4" stop-opacity=".24"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+      <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb21a"/><stop offset="1" stop-color="#e4007c"/></linearGradient>
+      <clipPath id="sc"><rect width="560" height="460" rx="18"/></clipPath>
+      <g id="mk"><path d="M8 0H32L40 44H0Z" fill="#ffd60a"/><path d="M32 0L40 44L47 39L38 0Z" fill="#a88c00"/></g>
+    </defs>
+    <g clip-path="url(#sc)">
+      <rect width="560" height="460" fill="url(#asph)"/>
+      <ellipse cx="250" cy="245" rx="270" ry="215" fill="url(#beam)"/>
+      <g transform="rotate(-12 240 240)">
+        <rect x="150" y="104" width="180" height="270" rx="4" fill="#000" opacity=".35" transform="translate(6 8)"/>
+        <rect x="150" y="104" width="180" height="270" rx="4" fill="url(#pg)"/>
+        <rect x="166" y="120" width="148" height="112" rx="3" fill="#fff" opacity=".25"/>
+        <circle cx="240" cy="176" r="28" fill="#fff" opacity=".5"/>
+        <rect x="166" y="248" width="132" height="17" rx="2" fill="#fff"/><rect x="166" y="272" width="92" height="17" rx="2" fill="#fff"/>
+        <rect x="166" y="300" width="122" height="7" rx="3" fill="#fff" opacity=".8"/>
+        <rect x="166" y="334" width="76" height="22" rx="11" fill="#141416"/>
+        <path d="M330 104V146L296 104Z" fill="#1d1f24"/>
+        <rect x="134" y="88" width="212" height="302" rx="12" fill="none" stroke="#f1efe8" stroke-width="4" stroke-dasharray="18 7" stroke-linecap="round" opacity=".9"/>
+      </g>
+      <use href="#mk" x="44" y="168"/><text class="an" x="64" y="206" text-anchor="middle" font-size="24" fill="#111">1</text>
+      <use href="#mk" x="380" y="196"/><text class="an" x="400" y="234" text-anchor="middle" font-size="24" fill="#111">2</text>
+      <use href="#mk" x="196" y="404"/><text class="an" x="216" y="442" text-anchor="middle" font-size="24" fill="#111">3</text>
+      <path d="M412 92C385 104 360 106 332 118" stroke="#e9d9ad" stroke-width="2" fill="none"/>
+      <g transform="rotate(6 470 90)">
+        <path d="M398 52L412 38H546V142H412L398 128Z" fill="#e9d9ad"/>
+        <circle cx="414" cy="90" r="5" fill="#1d1f24"/>
+        <text class="tw" x="428" y="68" font-size="20" fill="#2a2418">Exhibit A</text>
+        <text class="an" x="428" y="122" font-size="38" fill="#2a2418">37/100</text>
+      </g>
+      <g transform="rotate(-14 425 330)" opacity=".95">
+        <rect x="322" y="298" width="206" height="66" rx="6" fill="#ef4444" fill-opacity=".1" stroke="#ef4444" stroke-width="5"/>
+        <text class="an" x="425" y="345" text-anchor="middle" font-size="36" fill="#ef4444" letter-spacing="2">CASE CLOSED</text>
+      </g>
+      <g transform="rotate(-28 90 60)"><rect x="-80" y="40" width="360" height="36" fill="#ffd60a"/><rect x="-80" y="40" width="360" height="3" fill="#111"/><rect x="-80" y="73" width="360" height="3" fill="#111"/><text class="an" x="100" y="66" text-anchor="middle" font-size="19" fill="#111" letter-spacing="2">DO NOT CROSS · CASE OPEN</text></g>
+      <g transform="rotate(-28 500 430)"><rect x="340" y="412" width="360" height="36" fill="#ffd60a"/><rect x="340" y="412" width="360" height="3" fill="#111"/><rect x="340" y="445" width="360" height="3" fill="#111"/><text class="an" x="500" y="438" text-anchor="middle" font-size="19" fill="#111" letter-spacing="2">DO NOT CROSS · CASE OPEN</text></g>
+    </g>
+  </svg>
+  </div></div>
+</section>
+
+<section class="band" id="how" style="background:var(--panel)"><div class="wrap">
+  <h2>How an investigation works</h2>
+  <p class="lede">Two steps. The second is sealed until the first closes the case.</p>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><h3>Investigate the running ad</h3><p>Upload a photo of a physical ad or a screenshot of a digital one, and tell CaseClosed when it started, what it has cost and any results. The AI scores the creative on seven criteria, weighs the results against typical figures for the channel, lists what is in its favour and the evidence against it, and stamps one verdict:</p><ul><li><b>Cleared</b>: it works, keep it running.</li><li><b>Under investigation</b>: there is potential; run a small, defined test.</li><li><b>Case closed</b>: stop spending on this version.</li></ul></div>
+    <div class="step"><span class="n">2</span><h3>Follow the new lead</h3><p>Only after Case closed: enter your budget, city and whether you prefer physical or digital ads. CaseClosed writes three new ad concepts with layout visuals, finds places and prices for both physical and digital ads, and splits your budget.</p></div>
+    <div class="step"><span class="n red">!</span><h3>Rules of evidence</h3><p>No made-up scores: if the AI cannot judge something, it says so. Money already spent never counts as a reason to keep an ad. Scores are an expert-style opinion, not a promise of results, and every price is marked as a searched source or an estimate.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="start"><div class="wrap">
+  <h2>Start now: open a case</h2>
+  <div class="stepbar"><span class="on" id="sb1">Step 1 · Investigate the ad</span><span class="lock" id="sb2">Step 2 · New lead (only after Case closed)</span></div>
+  <div class="tool">
+    <form class="panel" id="f1" data-tab="Case file · the ad" novalidate>
+      <div class="field" style="margin-top:0"><span class="lab">Ad type</span><div class="seg" id="s1Type"><button type="button" data-v="physical" aria-pressed="false">Physical</button><button type="button" data-v="digital" aria-pressed="true">Digital</button></div></div>
+      <label class="drop" id="drop1" for="s1File" style="margin-top:12px"><b id="dropT">Upload a photo of the ad (exhibit A)</b><small id="dropS">PNG, JPG or WebP, up to 15 MB</small><input type="file" id="s1File" accept="image/png,image/jpeg,image/webp"></label>
+      <div class="prev hide" id="prev1"><img id="thumb1" alt="Uploaded ad"><span id="name1"></span><button type="button" id="rm1">Remove</button></div>
+      <div class="field"><label for="s1Name">Product or ad name</label><input type="text" id="s1Name" maxlength="120" placeholder="e.g. Summer menu at Lime Café"></div>
+      <div class="field"><label for="s1Aud">Target audience</label><input type="text" id="s1Aud" maxlength="200" placeholder="e.g. Office workers 25–45 nearby"></div>
+      <div class="g2">
+        <div class="field"><label for="s1Channel">Where it runs</label><select id="s1Channel"></select></div>
+        <div class="field"><label for="s1Obj">Goal</label><select id="s1Obj"><option>Brand awareness</option><option>Website or store visits</option><option>Leads and sign-ups</option><option>Sales</option><option>App installs</option><option>Event attendance</option></select></div>
+      </div>
+      <div class="field"><label for="s1City">City or region (optional)</label><input type="text" id="s1City" maxlength="80" placeholder="e.g. Vilnius"></div>
+      <div class="g3">
+        <div class="field"><label for="s1Start">Start date</label><input type="date" id="s1Start"></div>
+        <div class="field"><label for="s1Spent">Spent so far</label><input type="number" id="s1Spent" min="0" step="10" placeholder="0"></div>
+        <div class="field"><label for="s1Cur">Currency</label><select id="s1Cur"><option>USD</option><option>EUR</option><option>GBP</option></select></div>
+      </div>
+      <div class="field"><label for="s1Budget">Total planned budget (optional)</label><input type="number" id="s1Budget" min="0" step="10" placeholder="Optional"></div>
+      <details id="resBox"><summary>Results so far (optional, makes the verdict much stronger)</summary>
+        <div class="g2">
+          <div class="field"><label for="s1Impr">Impressions or views</label><input type="number" id="s1Impr" min="0" step="1"></div>
+          <div class="field"><label for="s1Clicks">Clicks, calls or QR scans</label><input type="number" id="s1Clicks" min="0" step="1"></div>
+          <div class="field"><label for="s1Conv">Conversions (leads or sales)</label><input type="number" id="s1Conv" min="0" step="1"></div>
+          <div class="field"><label for="s1Rev">Revenue from the ad</label><input type="number" id="s1Rev" min="0" step="10"></div>
+        </div>
+      </details>
+      <details><summary>Verdict thresholds</summary>
+        <div class="g2"><div class="field"><label for="s1Hi">Strong creative at or above</label><input type="number" id="s1Hi" min="1" max="100" value="80"></div><div class="field"><label for="s1Lo">Weak creative below</label><input type="number" id="s1Lo" min="0" max="99" value="50"></div></div>
+      </details>
+      <button class="btn wide" id="go1" type="submit">Investigate the ad</button>
+      <p class="aistat" id="aiStatus" role="status">Checking for an AI service…</p>
+    </form>
+    <div class="out" id="out1" aria-live="polite"></div>
+  </div>
+
+  <div id="step2">
+    <h2>Step 2 · New lead: plan a replacement</h2>
+    <div id="s2Body"></div>
+  </div>
+
+  <div id="history-sec" style="margin-top:48px">
+    <h2 style="font-size:30px">Case archive</h2>
+    <p class="hint" style="margin-top:0">Investigations, uploaded ads and replacement plans are saved in this browser, so a refresh loses nothing.</p>
+    <div class="hist" id="history"></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">CaseClosed · hackathon prototype. Ads you submit are analysed by Claude; your case archive and uploads are stored only in this browser. Scores are an AI opinion of the creative, not a guarantee of results.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const arr=(v,n)=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,n).map(x=>x.slice(0,240)):[];
+const parseJ=t=>{const s=String(t||''),i=s.indexOf('{'),j=s.lastIndexOf('}');if(i<0||j<=i)throw {code:'bad_output'};return JSON.parse(s.slice(i,j+1));};
+const num=s=>{const v=parseFloat(s);return isFinite(v)&&v>=0?v:null;};
+const fmtMoney=(v,cur)=>v==null?'–':new Intl.NumberFormat('en',{style:'currency',currency:cur||'USD',maximumFractionDigits:v<100?2:0}).format(v);
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const parseDay=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null;};
+
+// ---------- AI layer: Claude on claude.ai, or server.py with the Claude API, or a clear error ----------
+let sampleFn=null,serverAI=false,aiMsg='',aiChecked=0;
+const aiReady=()=>!!sampleFn||serverAI;
+function renderAiStatus(){for(const el of document.querySelectorAll('.aistat')){el.className='aistat '+(aiReady()?'ok':aiChecked>=2?'bad':'');
+  el.textContent=sampleFn?'AI ready: Claude analyses your ad on claude.ai.':serverAI?'AI ready: Claude API through the CaseClosed server, with live web search for prices.':aiChecked>=2?(aiMsg||'AI service not configured. Open CaseClosed on claude.ai, or run server.py with Claude API credentials (see README). Nothing will be scored without it.'):'Checking for an AI service…';}if($('#dropT'))uploadUI();}
+
+function uploadUI(){const dig=S.type==='digital';$('#dropT').textContent=dig?'Upload a screenshot of the ad (exhibit A)':'Upload a photo of the ad (exhibit A)';$('#dropS').textContent=(dig?'A screenshot of the post, story, video frame or banner. ':'A photo of the poster, billboard, bus, car or stand. ')+'PNG, JPG or WebP, up to 15 MB';}
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({media_type:b.type||'image/jpeg',data:String(r.result).split(',')[1]});r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
+async function askAI(prompt,opts={}){
+  if(sampleFn){const o={modelTier:opts.modelTier||'default'};if(opts.images&&opts.images.length)o.images=opts.images;const r=await sampleFn(prompt,o);return {text:r.text,sources:[]};}
+  if(serverAI){const images=await Promise.all((opts.images||[]).map(blobB64));let r;try{r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,images,schema:opts.schema,web:!!opts.web})});}catch(e){throw {code:'network',message:'Lost connection to the CaseClosed server. Is server.py still running?'};}
+    let j={};try{j=await r.json();}catch(e){}if(!r.ok)throw {code:j.code||'upstream',message:j.error||('The AI server returned an error ('+r.status+').')};return {text:j.text||'',sources:Array.isArray(j.sources)?j.sources:[]};}
+  throw {code:'no_ai',message:aiMsg||'No AI service is configured. Open CaseClosed on claude.ai, or run server.py with Claude API credentials (see README).'};}
+const aiErr=(e,what)=>{if(e&&e.code==='not_granted')return 'Claude was not allowed for this page. Allow it when asked, then try again.';if(e&&e.code==='rate_limited')return 'Claude is busy. Wait a minute and try again.';if(e&&e.code&&typeof e.message==='string'&&e.message)return e.message;return 'Claude could not '+what+' this time. Try again.';};
+const noAiMsg=()=>aiChecked>=2?(aiMsg||'No AI service is configured. Open CaseClosed on claude.ai, or run server.py with Claude API credentials (see README).'):'Still checking for an AI service. Try again in a few seconds.';
+
+// ---------- storage: IndexedDB keeps records and images across refreshes ----------
+const IDB={db:null,ok:true,
+  open(){if(this.db||!this.ok)return Promise.resolve(this.db);return new Promise(res=>{try{const r=indexedDB.open('adshift-v2',1);r.onupgradeneeded=()=>r.result.createObjectStore('recs',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res(this.db);};r.onerror=()=>{this.ok=false;res(null);};}catch(e){this.ok=false;res(null);}});},
+  async tx(mode,fn){const db=await this.open();if(!db)return null;return new Promise((res,rej)=>{const t=db.transaction('recs',mode),out=fn(t.objectStore('recs'));t.oncomplete=()=>res(out&&out.result);t.onerror=()=>rej(t.error);});},
+  put(r){return this.tx('readwrite',s=>s.put(r)).catch(()=>{this.ok=false;});},
+  del(id){return this.tx('readwrite',s=>s.delete(id)).catch(()=>{});},
+  all(){return this.tx('readonly',s=>s.getAll()).catch(()=>[]);}};
+const urls=new Map();const imgURL=r=>{if(!r||!r.image)return '';if(!urls.has(r.id))urls.set(r.id,URL.createObjectURL(r.image));return urls.get(r.id);};
+async function prepImage(file){const url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode();const s=Math.min(1,1568/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);return new Promise(r=>c.toBlob(r,'image/jpeg',.9));}
+
+// ---------- step 1 ----------
+const CRIT=[
+  {k:'visual',s:'Visual',n:'Visual appeal',w:15,d:'composition, image quality, colour, typography and polish'},
+  {k:'clarity',s:'Clarity',n:'Clarity of message',w:20,d:'whether the one main message is understood within about 3 seconds'},
+  {k:'audience',s:'Audience',n:'Target audience relevance',w:20,d:'how well imagery, tone, language and offer fit the stated audience'},
+  {k:'brand',s:'Brand',n:'Brand consistency',w:10,d:'a visible, consistent brand identity (name, logo, colours, tone)'},
+  {k:'original',s:'Originality',n:'Originality and authenticity',w:10,d:'distinctiveness versus generic stock imagery, and no obvious AI-generation artefacts'},
+  {k:'cta',s:'Call to action',n:'Call to action',w:15,d:'a clear, specific, visible next step that matches the goal'},
+  {k:'channel',s:'Channel',n:'Channel suitability',w:10,d:'fit with where it runs: format, viewing distance, viewing time, amount of text'}];
+const CH={physical:[['billboard','Billboard','roadside, read from a distance in about 5 seconds'],['transit','Bus or transit','bus sides and shelters, 1 to 5 seconds of attention'],['car','Car wrap','side of a moving car, very short glances'],['stand','Promotional stand','roll-up stand seen up close at events or in stores'],['poster','Poster or flyer','posters, flyers or leaflets read up close'],['other','Other physical','']],
+  digital:[['meta','Facebook or Instagram','phone feed or stories, scrolling, often muted, 1 to 3 seconds of attention'],['tiktok','TikTok','full-screen phone video feed, native creator style expected'],['google','Google Search or YouTube','search ads or video pre-roll'],['linkedin','LinkedIn','professional feed on desktop and phone'],['display','Website banner','display banners beside other content, easily ignored'],['other','Other digital','']]};
+const VERDICT={KEEP:'Cleared: keep it',TEST:'Under investigation: test more',DELETE:'Case closed: shut it down',INSUFFICIENT:'Not enough evidence'};
+const PERF={strong:'strong',ok:'about average',weak:'weak',insufficient:'not yet measurable'};
+const S={type:'digital',list:[],cur:null,busy:false,draft:null,busy2:false};
+const crS={type:'object',additionalProperties:false,required:['evaluable','score','reasoning'],properties:{evaluable:{type:'boolean'},score:{type:'integer'},reasoning:{type:'string'}}};
+const SCHEMA1={type:'object',additionalProperties:false,required:['ad_description','text_in_ad','criteria','performance','strengths','weaknesses','improvements','test_plan','confidence','evidence_limits'],properties:{
+  ad_description:{type:'string'},text_in_ad:{type:'string'},
+  criteria:{type:'object',additionalProperties:false,required:CRIT.map(c=>c.k),properties:Object.fromEntries(CRIT.map(c=>[c.k,crS]))},
+  performance:{type:'object',additionalProperties:false,required:['signal','reasoning','benchmarks'],properties:{signal:{type:'string',enum:['strong','ok','weak','insufficient']},reasoning:{type:'string'},benchmarks:{type:'string'}}},
+  strengths:{type:'array',items:{type:'string'}},weaknesses:{type:'array',items:{type:'string'}},
+  improvements:{type:'array',items:{type:'object',additionalProperties:false,required:['priority','change','why'],properties:{priority:{type:'integer'},change:{type:'string'},why:{type:'string'}}}},
+  test_plan:{type:'object',additionalProperties:false,required:['what_to_test','duration_days','budget','success_metric'],properties:{what_to_test:{type:'string'},duration_days:{type:'integer'},budget:{type:'string'},success_metric:{type:'string'}}},
+  confidence:{type:'string',enum:['low','medium','high']},evidence_limits:{type:'string'}}};
+
+const chList=t=>CH[t]||CH.digital;
+function fillChannels(keep){const sel=$('#s1Channel'),v=keep||sel.value;sel.innerHTML=chList(S.type).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');if(chList(S.type).some(c=>c[0]===v))sel.value=v;}
+function setType(t){S.type=t==='physical'?'physical':'digital';[...$('#s1Type').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.type));fillChannels();uploadUI();}
+function inputs1(){const g=id=>$('#'+id).value.trim();return {name:g('s1Name'),aud:g('s1Aud'),type:S.type,channel:$('#s1Channel').value,obj:$('#s1Obj').value,city:g('s1City'),start:g('s1Start'),spent:num(g('s1Spent')),cur:$('#s1Cur').value,budget:num(g('s1Budget')),impr:num(g('s1Impr')),clicks:num(g('s1Clicks')),conv:num(g('s1Conv')),rev:num(g('s1Rev')),hi:Math.round(+g('s1Hi')),lo:Math.round(+g('s1Lo'))};}
+function save1(){try{localStorage.setItem('adshift-s1',JSON.stringify(inputs1()));}catch(e){}}
+function load1(){let f=null;try{f=JSON.parse(localStorage.getItem('adshift-s1')||'null');}catch(e){}if(f&&f.type)setType(f.type);else fillChannels();if(!f)return;
+  const set=(id,v)=>{if(v!=null&&v!=='')$('#'+id).value=v;};set('s1Name',f.name);set('s1Aud',f.aud);if(f.channel)fillChannels(f.channel);set('s1Obj',f.obj);set('s1City',f.city);set('s1Start',f.start);set('s1Spent',f.spent);set('s1Cur',f.cur);set('s1Budget',f.budget);set('s1Impr',f.impr);set('s1Clicks',f.clicks);set('s1Conv',f.conv);set('s1Rev',f.rev);set('s1Hi',f.hi);set('s1Lo',f.lo);if(f.impr!=null||f.clicks!=null||f.conv!=null)$('#resBox').open=true;}
+const chName=inp=>(chList(inp.type).find(c=>c[0]===inp.channel)||['','Other',''])[1];
+const chHint=inp=>(chList(inp.type).find(c=>c[0]===inp.channel)||['','',''])[2];
+
+// exact figures computed from what the user entered
+function metrics(inp){const st=parseDay(inp.start),t=parseDay(todayStr()),days=st?Math.max(1,Math.round((t-st)/864e5)+1):null,m={days};
+  m.daily=days&&inp.spent!=null?inp.spent/days:null;m.cpm=inp.impr>0&&inp.spent!=null?inp.spent/inp.impr*1000:null;m.ctr=inp.impr>0&&inp.clicks!=null?inp.clicks/inp.impr*100:null;
+  m.cpc=inp.clicks>0&&inp.spent!=null?inp.spent/inp.clicks:null;m.cvr=inp.clicks>0&&inp.conv!=null?inp.conv/inp.clicks*100:null;m.cpa=inp.conv>0&&inp.spent!=null?inp.spent/inp.conv:null;m.roas=inp.spent>0&&inp.rev!=null?inp.rev/inp.spent:null;
+  m.left=inp.budget!=null&&inp.spent!=null?inp.budget-inp.spent:null;return m;}
+function metricsText(inp,m){const c=inp.cur,L=[`Running for ${m.days} day(s) since ${inp.start}`,`Spent so far: ${fmtMoney(inp.spent,c)} (about ${fmtMoney(m.daily,c)} per day)`];
+  if(inp.budget!=null)L.push(`Planned total budget: ${fmtMoney(inp.budget,c)}, remaining ${fmtMoney(m.left,c)}`);
+  if(inp.impr!=null)L.push(`Impressions or views: ${inp.impr}`);if(inp.clicks!=null)L.push(`Clicks, calls or scans: ${inp.clicks}`);if(inp.conv!=null)L.push(`Conversions: ${inp.conv}`);if(inp.rev!=null)L.push(`Revenue from the ad: ${fmtMoney(inp.rev,c)}`);
+  if(m.cpm!=null)L.push(`Cost per 1,000 impressions: ${fmtMoney(m.cpm,c)}`);if(m.ctr!=null)L.push(`Click-through rate: ${m.ctr.toFixed(2)}%`);if(m.cpc!=null)L.push(`Cost per click: ${fmtMoney(m.cpc,c)}`);if(m.cvr!=null)L.push(`Conversion rate from clicks: ${m.cvr.toFixed(2)}%`);if(m.cpa!=null)L.push(`Cost per conversion: ${fmtMoney(m.cpa,c)}`);if(m.roas!=null)L.push(`Return on ad spend: ${m.roas.toFixed(2)}x`);
+  if(inp.impr==null&&inp.clicks==null&&inp.conv==null&&inp.rev==null)L.push('No results data was provided.');return L.map(x=>'- '+x).join('\n');}
+
+function prompt1(inp,m){const ev=inp.type==='physical'?'The attached image is a photo of the actual ad.':'The attached image is a screenshot of the actual ad as it appears online.';
+  return `You are a senior creative director and performance-marketing analyst. A marketer is deciding whether to keep, test further or close an advertisement that is already running. ${ev}
+
+About the ad (from the marketer):
+- Product or ad: ${inp.name}
+- Target audience: ${inp.aud}
+- Type and channel: ${inp.type}, ${chName(inp)}${chHint(inp)?' ('+chHint(inp)+')':''}
+- Goal: ${inp.obj}
+- City or region: ${inp.city||'not given'}
+
+Facts so far (exact figures computed by the app):
+${metricsText(inp,m)}
+
+Task 1, creative: score each criterion 0 to 100 (0-49 major problems, 50-79 workable but flawed, 80-100 strong), grounded in what is visible; quote the ad's text where relevant. If a criterion genuinely cannot be judged, set evaluable false, score 0, and say what is missing. Never guess.
+${CRIT.map(c=>`- ${c.k}: ${c.n}: ${c.d}`).join('\n')}
+
+Task 2, performance: compare the facts with typical figures for this channel and goal. signal is "strong", "ok" or "weak"; use "insufficient" if there are no results, fewer than about 7 days, or too little volume to judge. In benchmarks, state the approximate typical ranges you compared against and say they are approximate.
+
+Rules:
+- Money already spent is gone whichever way the decision goes. Never treat past spend as a reason to continue; judge only whether future spend is likely to pay off.
+- Do not state a final verdict; the app decides it from your scores and signal.
+- strengths and weaknesses: 2 to 5 each, specific to this ad and its results.
+- improvements: 3 to 5 changes, priority 1 = biggest expected effect.
+- test_plan: what a small, controlled test of this ad (or a fixed version) should check, how many days, how much budget (as a share or amount of what remains), and the metric that decides success.
+- text_in_ad: all readable text in the ad. ad_description: two sentences. evidence_limits: one sentence on what you could not judge.
+
+Reply with JSON only, no prose and no code fences, in exactly this shape:
+{"ad_description":"","text_in_ad":"","criteria":{${CRIT.map(c=>`"${c.k}":{"evaluable":true,"score":0,"reasoning":""}`).join(',')}},"performance":{"signal":"insufficient","reasoning":"","benchmarks":""},"strengths":[""],"weaknesses":[""],"improvements":[{"priority":1,"change":"","why":""}],"test_plan":{"what_to_test":"","duration_days":14,"budget":"","success_metric":""},"confidence":"medium","evidence_limits":""}`;}
+
+function norm1(j){if(!j||typeof j!=='object'||!j.criteria)throw {code:'bad_output'};const o={criteria:{}};
+  for(const c of CRIT){const v=j.criteria[c.k];if(!v||typeof v!=='object')throw {code:'bad_output'};const ok=v.evaluable!==false&&isFinite(+v.score);o.criteria[c.k]={evaluable:ok,score:ok?Math.max(0,Math.min(100,Math.round(+v.score))):null,reasoning:str(v.reasoning,700)};}
+  const p=j.performance||{};o.perf={signal:['strong','ok','weak','insufficient'].includes(p.signal)?p.signal:'insufficient',reasoning:str(p.reasoning,700),benchmarks:str(p.benchmarks,500)};
+  o.description=str(j.ad_description,400);o.text=str(j.text_in_ad,400);o.strengths=arr(j.strengths,6);o.weaknesses=arr(j.weaknesses,6);
+  o.improvements=(Array.isArray(j.improvements)?j.improvements:[]).filter(i=>i&&typeof i.change==='string').map(i=>({priority:+i.priority||9,change:str(i.change,300),why:str(i.why,300)})).sort((a,b)=>a.priority-b.priority).slice(0,5);
+  const t=j.test_plan||{};o.test={what:str(t.what_to_test,400),days:Math.max(1,Math.min(90,Math.round(+t.duration_days)||14)),budget:str(t.budget,160),metric:str(t.success_metric,200)};
+  o.confidence=['low','medium','high'].includes(j.confidence)?j.confidence:'medium';o.limits=str(j.evidence_limits,300);return o;}
+
+// the verdict is decided here, from the creative score, the performance signal and the user's thresholds
+function decide(r,inp){let cov=0,sum=0;for(const c of CRIT){const v=r.criteria[c.k];if(v.evaluable){cov+=c.w;sum+=c.w*v.score;}}
+  const cs=cov?Math.round(sum/cov):null,p=r.perf.signal,hi=inp.hi,lo=inp.lo;let v;
+  if(cs==null||cov<50)v='INSUFFICIENT';else if(p==='strong')v=cs>=lo?'KEEP':'TEST';else if(p==='ok')v=cs>=hi?'KEEP':cs>=lo?'TEST':'DELETE';else if(p==='weak')v=cs>=hi?'TEST':'DELETE';else v=cs>=hi?'KEEP':cs>=lo?'TEST':'DELETE';
+  return {score:cs,cov,verdict:v};}
+function whyText(rec){const r=rec.result,d=rec.decision,inp=rec.inputs;
+  if(d.verdict==='INSUFFICIENT')return `Only ${d.cov}% of the creative could be assessed, too little for a verdict. Add the missing details named below and evaluate again.`;
+  const band=d.score>=inp.hi?`strong (at or above ${inp.hi})`:d.score>=inp.lo?`workable (between ${inp.lo} and ${inp.hi})`:`weak (below ${inp.lo})`;
+  const tail={KEEP:r.perf.signal==='insufficient'?' Keep it running and collect results; review again once there are at least 7 days and enough views to judge.':' Keep it running and watch the key metric below for decline.',
+    TEST:' CaseClosed sees potential, but not enough to scale. Run the small, defined test below before spending more.',
+    DELETE:' Close the case on this version and stop spending on it. Step 2 below opens a new lead.'}[d.verdict];
+  return `Creative score ${d.score}/100 is ${band}, and results so far are ${PERF[r.perf.signal]}.`+tail+(d.cov<100?` ${100-d.cov}% of the weighting could not be assessed.`:'');}
+function moneyNotes(rec){const inp=rec.inputs,m=rec.m,c=inp.cur,v=rec.decision.verdict,out=[];
+  if(inp.budget!=null&&inp.spent>inp.budget)out.push(['high',`Spend is already ${fmtMoney(inp.spent-inp.budget,c)} over the planned budget.`]);
+  if(v==='DELETE'&&inp.spent>0)out.push(['high',`The ${fmtMoney(inp.spent,c)} already spent is gone whether you close the ad or not. Closing now protects ${m.left!=null&&m.left>0?'the remaining '+fmtMoney(m.left,c):'any further spend'}.`]);
+  if(v==='TEST'&&inp.spent>0)out.push(['med',`Do not let the ${fmtMoney(inp.spent,c)} already spent push you into a full relaunch. Cap the test as planned and decide on its results.`]);
+  if(v==='KEEP'&&inp.spent>0)out.push(['info',`Keep it because of its quality and results, not because ${fmtMoney(inp.spent,c)} is already spent.`]);
+  if(m.left!=null&&m.left>0&&m.daily>0&&v!=='KEEP')out.push(['med',`About ${fmtMoney(m.left,c)} of the budget remains. At the current rate of ${fmtMoney(m.daily,c)} a day it would run out in about ${Math.max(1,Math.round(m.left/m.daily))} days.`]);
+  if(rec.result.confidence==='low')out.push(['med','Claude reported low confidence in this assessment. Get a second opinion before a big budget decision.']);
+  if(!out.length)out.push(['info','No budget risks stand out from the figures entered.']);
+  return out;}
+
+function radar(r){const W=520,H=360,cx=W/2,cy=H/2+4,R=118,n=CRIT.length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*R*v/100,cy+Math.sin(a)*R*v/100];};
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Radar chart of the seven criteria scores">`;
+  for(const g of [25,50,75,100])s+=`<polygon points="${CRIT.map((c,i)=>pt(i,g).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`;
+  CRIT.forEach((c,i)=>{const [x,y]=pt(i,100),[lx,ly]=pt(i,122);s+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/><text x="${lx}" y="${ly}" text-anchor="${Math.abs(lx-cx)<8?'middle':lx>cx?'start':'end'}" dominant-baseline="middle">${c.s}</text>`;});
+  const p=CRIT.map((c,i)=>pt(i,r.criteria[c.k].evaluable?r.criteria[c.k].score:0));
+  s+=`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="#ffd60a" fill-opacity=".2" stroke="#ffd60a" stroke-width="2.5"/>`+p.map((q,i)=>r.criteria[CRIT[i].k].evaluable?`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="#ffd60a"/>`:'').join('');
+  return s+'</svg>';}
+
+function view1(){const out=$('#out1'),rec=S.cur;
+  if(!rec){out.innerHTML=`<div class="box"><h3>What you will get</h3><p>A creative score from seven weighted criteria, your results compared with typical figures for the channel, strengths and weaknesses, and one verdict: <b>Keep</b>, <b>Test more</b> or <b>Close</b>.</p>${CRIT.map(c=>`<div class="crit"><div class="row"><span><b style="font-size:17px">${c.n}</b></span><span class="sub">${c.w}%</span></div><p class="sub">Judges ${c.d}.</p></div>`).join('')}<p class="hint">Add results (views, clicks, conversions) for a verdict based on performance as well as the creative.</p></div>`;return;}
+  if(rec.status==='busy'){out.innerHTML=`<div class="box"><div class="loading"><div class="spin" aria-hidden="true"></div><div><b>Claude is examining the evidence…</b><div class="sub">Usually 20 to 60 seconds. <span id="clock">0 s</span></div></div></div></div>`;return;}
+  if(rec.status==='error'){out.innerHTML=`<div class="err"><h3>The investigation did not complete</h3><p>${esc(rec.error)}</p><p class="sub">No scores were produced, so none are shown. Your upload and details are saved.</p><button class="btn" type="button" data-act="retry">Try again</button></div>`;return;}
+  const r=rec.result,d=rec.decision,inp=rec.inputs,m=rec.m,c=inp.cur;
+  let h=`<div class="box"><div class="top"><img src="${imgURL(rec)}" alt="Evaluated ad"><div><div class="sub">${esc(inp.name)} · ${esc(chName(inp))} · ${esc(inp.obj)}</div><div class="big">${d.score??'–'}<small> /100</small></div><div class="verdict v-${d.verdict}">${VERDICT[d.verdict]}</div><div class="sub">Creative score from ${CRIT.filter(k=>r.criteria[k.k].evaluable).length} of 7 criteria · results ${PERF[r.perf.signal]} · Claude's confidence: ${esc(r.confidence)}</div></div><div class="radar">${radar(r)}</div></div></div>`;
+  h+=`<div class="box"><h3>Why this verdict</h3><p>${esc(whyText(rec))}</p>`;
+  if(d.verdict==='TEST')h+=`<p><b>Test plan:</b> ${esc(r.test.what)}</p><p><b>Length:</b> ${r.test.days} days · <b>Budget:</b> ${esc(r.test.budget)} · <b>Decide on:</b> ${esc(r.test.metric)}</p>`;
+  if(d.verdict==='KEEP')h+=`<p><b>Watch:</b> ${esc(r.test.metric)}</p>`;
+  if(d.verdict==='DELETE')h+=`<div class="acts" style="margin-top:12px"><a class="btn" href="#step2">Follow the new lead: plan a replacement</a></div>`;
+  h+=`<p class="hint">How the verdict is decided: strong creative or strong results keep an ad; workable creative with average or unmeasured results earns a test; weak creative, or weak results without strong creative, closes it.</p></div>`;
+  const mt=[['Days running',m.days],['Spent',fmtMoney(inp.spent,c)],['Per day',fmtMoney(m.daily,c)],['Cost per 1,000 views',m.cpm!=null?fmtMoney(m.cpm,c):null],['Click-through',m.ctr!=null?m.ctr.toFixed(2)+'%':null],['Cost per click',m.cpc!=null?fmtMoney(m.cpc,c):null],['Conversion rate',m.cvr!=null?m.cvr.toFixed(2)+'%':null],['Cost per conversion',m.cpa!=null?fmtMoney(m.cpa,c):null],['Return on spend',m.roas!=null?m.roas.toFixed(2)+'x':null]].filter(x=>x[1]!=null);
+  h+=`<div class="box"><h3>Results so far</h3><div class="metrics">${mt.map(x=>`<div class="metric"><b>${esc(x[1])}</b><span>${x[0]}</span></div>`).join('')}</div><p><b>Performance: ${PERF[r.perf.signal]}.</b> ${esc(r.perf.reasoning)}</p>${r.perf.benchmarks?`<p class="sub">Compared with: ${esc(r.perf.benchmarks)}</p>`:''}</div>`;
+  h+=`<div class="cols"><div class="box"><h3>In its favour</h3><ul>${r.strengths.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="na">None identified.</li>'}</ul></div><div class="box"><h3>Evidence against</h3><ul>${r.weaknesses.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="na">None identified.</li>'}</ul></div></div>`;
+  h+=`<div class="box"><h3>Evidence, criterion by criterion</h3>${CRIT.map(k=>{const v=r.criteria[k.k];return `<div class="crit"><div class="row"><span><b style="font-size:17px">${k.n}</b> <span class="sub">${k.w}%</span></span><b>${v.evaluable?v.score:'n/a'}</b></div><div class="meter"><i style="width:${v.evaluable?v.score:0}%;background:${v.evaluable?(v.score>=inp.hi?'var(--go)':v.score>=inp.lo?'var(--cyan)':'var(--stop)'):'transparent'}"></i></div><p class="${v.evaluable?'':'na'}">${v.evaluable?'':'Not enough information to score. '}${esc(v.reasoning)}</p></div>`;}).join('')}${r.limits?`<p class="hint">Limits: ${esc(r.limits)}</p>`:''}</div>`;
+  h+=`<div class="box"><h3>${d.verdict==='DELETE'?'Lessons for the next ad':'What to fix first'}</h3><ol>${r.improvements.map(i=>`<li><b>${esc(i.change)}</b><div class="sub">${esc(i.why)}</div></li>`).join('')}</ol></div>`;
+  h+=`<div class="box"><h3>Money</h3>${moneyNotes(rec).map(([l,t])=>`<div class="note"><span class="lvl ${l}">${l==='high'?'Act now':l==='med'?'Caution':'Note'}</span><span>${esc(t)}</span></div>`).join('')}<p class="hint">The creative score is Claude's opinion of the ad, and the performance view compares your figures with approximate typical ranges. Neither guarantees future results.</p><div class="acts" style="margin-top:10px"><button class="btn ghost" type="button" data-act="retry">Investigate again</button></div></div>`;
+  out.innerHTML=h;}
+
+let clockT;
+async function run1(rec){if(S.busy)return;if(!aiReady()){rec.status='error';rec.error=noAiMsg();S.cur=rec;await IDB.put(rec);view1();render2();renderHistory();return;}
+  S.busy=true;$('#go1').disabled=true;rec.status='busy';rec.error='';S.cur=rec;view1();render2();renderHistory();const t0=Date.now();clearInterval(clockT);clockT=setInterval(()=>{const c=$('#clock');if(c)c.textContent=Math.round((Date.now()-t0)/1000)+' s';},1000);
+  try{rec.m=metrics(rec.inputs);let res;for(let i=0;i<2&&!res;i++){const r=await askAI(prompt1(rec.inputs,rec.m),{images:[rec.image],schema:SCHEMA1,modelTier:'complex'});try{res=norm1(parseJ(r.text));}catch(e){}}
+    if(!res)throw {code:'bad_output',message:'Claude returned an answer CaseClosed could not read, twice. Try again.'};
+    rec.result=res;rec.decision=decide(res,rec.inputs);rec.status='done';rec.plan=null;
+  }catch(e){rec.status='error';rec.error=aiErr(e,'evaluate the ad');}
+  clearInterval(clockT);S.busy=false;$('#go1').disabled=false;await IDB.put(rec);if(S.cur===rec){view1();render2();}renderHistory();}
+
+// ---------- step 2: only after a Close verdict ----------
+function render2(){const box=$('#s2Body'),rec=S.cur,open=!!(rec&&rec.status==='done'&&rec.decision.verdict==='DELETE');
+  $('#sb2').className=open?'on':'lock';$('#sb1').className=open?'':'on';
+  if(!open){box.innerHTML=`<div class="lock"><div class="tape sm" aria-hidden="true"><span>SEALED · OPENS AFTER CASE CLOSED ·</span><span>SEALED · OPENS AFTER CASE CLOSED ·</span><span>SEALED · OPENS AFTER CASE CLOSED ·</span><span>SEALED · OPENS AFTER CASE CLOSED ·</span></div><b>Step 2 opens only when step 1's verdict is Case closed.</b><p style="margin:6px 0 0">${!rec||rec.status!=='done'?'Investigate an ad in step 1 first.':rec.decision.verdict==='KEEP'?'This ad was cleared, so there is nothing to replace. Keep it running and watch the metric in step 1.':rec.decision.verdict==='TEST'?'This ad is under investigation. Run the test in step 1 first; if it fails, investigate the ad again with the new results.':'This ad could not be assessed well enough for a verdict.'}</p></div>`;return;}
+  const p=rec.plan,pi=(p&&p.inputs)||{budget:rec.inputs.budget!=null&&rec.inputs.spent!=null&&rec.inputs.budget>rec.inputs.spent?rec.inputs.budget-rec.inputs.spent:null,cur:rec.inputs.cur,city:rec.inputs.city,type:rec.inputs.type,notes:''};
+  box.innerHTML=`<p class="lede">The verdict for “${esc(rec.inputs.name)}” is Case closed. Tell CaseClosed what you have for the replacement.</p><div class="tool"><form class="panel" id="f2" novalidate>
+    <div class="g2"><div class="field"><label for="s2Budget">Budget for the new ad</label><input type="number" id="s2Budget" min="1" step="10" value="${pi.budget??''}"></div><div class="field"><label for="s2Cur">Currency</label><select id="s2Cur">${['USD','EUR','GBP'].map(c=>`<option ${c===pi.cur?'selected':''}>${c}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="s2City">City</label><input type="text" id="s2City" maxlength="80" value="${esc(pi.city||'')}" placeholder="e.g. Vilnius"></div>
+    <div class="field"><span class="lab">Preferred ad type</span><div class="seg" id="s2Type"><button type="button" data-v="physical" aria-pressed="${pi.type==='physical'}">Physical</button><button type="button" data-v="digital" aria-pressed="${pi.type!=='physical'}">Digital</button></div></div>
+    <div class="field"><label for="s2Notes">Anything else (optional)</label><textarea id="s2Notes" maxlength="400" placeholder="e.g. launch in May, must show the new menu">${esc(pi.notes||'')}</textarea></div>
+    <button class="btn wide" id="go2" type="submit">Generate replacement plan</button><p class="aistat" role="status"></p>
+    <p class="hint">${serverAI&&!sampleFn?'Prices and places are searched on the web live; each one shows its source.':'On claude.ai the AI cannot browse the web, so prices are typical ranges marked as estimates. Run server.py for live, sourced prices.'}</p></form><div class="out" id="out2"></div></div>`;
+  if(S.busy2)$('#go2').disabled=true;renderAiStatus();view2();}
+function inputs2(){return {budget:num($('#s2Budget').value),cur:$('#s2Cur').value,city:$('#s2City').value.trim(),type:$('#s2Type [aria-pressed=true]')?.dataset.v||'digital',notes:$('#s2Notes').value.trim()};}
+
+function prompt2(rec,pi,web){const r=rec.result,inp=rec.inputs;return `You are a media planner and creative director. The marketer's current ad was evaluated and should be closed. Plan its replacement.
+
+The old ad: ${inp.name}, for ${inp.aud}, goal: ${inp.obj}, ran as ${inp.type} (${chName(inp)}).
+What it showed: ${r.description}
+Its weaknesses: ${r.weaknesses.join(' | ')}
+Lessons: ${r.improvements.map(i=>i.change).join(' | ')}
+
+The replacement:
+- Budget: ${pi.budget} ${pi.cur} in total
+- City: ${pi.city}
+- Preferred ad type: ${pi.type}
+- Notes: ${pi.notes||'none'}
+
+Produce:
+1. concepts: exactly 3 new ${pi.type} ad concepts that fix the weaknesses. headline up to 7 words, sub up to 12, cta up to 4. Invent no prices, discounts or claims the marketer has not given. visual_direction: the photo or scene to produce, concretely. palette: two #rrggbb colours that suit the product. format: size or spec (for example "6-sheet poster 1185 x 1750 mm" or "Instagram Reels 9:16, 15 s"). placement: where it runs. fixes: which old weakness it addresses.
+2. physical: 4 to 6 places or media in ${pi.city} for physical ads (for example transit shelters on busy lines, shopping centres, universities, petrol stations, city-centre billboards), each with why it suits this audience, a price range in ${pi.cur}, and the unit (per week, per month, per 1,000 prints).
+3. digital: 4 to 6 digital platforms or placements targeting ${pi.city}, each with why, a price range in ${pi.cur} and the unit (CPM, CPC, per day, minimum spend).
+4. budget_plan: how to split ${pi.budget} ${pi.cur}, mostly on ${pi.type}, including production costs and a small test first. Amounts in ${pi.cur} that add up to no more than ${pi.budget}.
+5. caveats: one or two sentences on what to verify before buying.
+
+${web?`Use web search to find current prices and real places in ${pi.city}. For each price or place you found online, put the exact page URL in source_url and set basis to "searched". If you cannot find a figure, give a typical range, set basis to "estimate" and source_url to "".`:`You cannot browse the web. Give typical price ranges from your knowledge, set basis to "estimate" and source_url to "" for every item, and name only kinds of places or well-known districts, streets or landmarks you are confident exist in ${pi.city}.`} Never invent vendor names, exact quotes or URLs.
+
+Reply with JSON only, no prose and no code fences, in exactly this shape:
+{"concepts":[{"title":"","idea":"","headline":"","sub":"","cta":"","visual_direction":"","palette":["#000000","#ffffff"],"format":"","placement":"","fixes":""}],"physical":[{"place":"","why":"","price":"","unit":"","basis":"estimate","source_url":""}],"digital":[{"place":"","why":"","price":"","unit":"","basis":"estimate","source_url":""}],"budget_plan":[{"item":"","amount":0,"reason":""}],"caveats":""}`;}
+function norm2(j,sources,web){if(!j||!Array.isArray(j.concepts)||!j.concepts.length)throw {code:'bad_output'};const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:null;
+  const place=x=>{const url=str(x.source_url,500),ok=/^https:\/\//.test(url),verified=web&&ok&&sources.some(s=>s===url||url.startsWith(s)||s.startsWith(url));return {place:str(x.place,120),why:str(x.why,300),price:str(x.price,80),unit:str(x.unit,60),basis:x.basis==='searched'&&verified?'searched':x.basis==='searched'&&ok&&web?'unconfirmed':'estimate',url:ok&&web?url:''};};
+  return {concepts:j.concepts.slice(0,3).map(c=>({title:str(c.title,80),idea:str(c.idea,400),headline:str(c.headline,70),sub:str(c.sub,110),cta:str(c.cta,30),visual:str(c.visual_direction,300),palette:[hex(c.palette&&c.palette[0])||'#e4007c',hex(c.palette&&c.palette[1])||'#0090d4'],format:str(c.format,120),placement:str(c.placement,160),fixes:str(c.fixes,240)})),
+    physical:(Array.isArray(j.physical)?j.physical:[]).filter(x=>x&&x.place).slice(0,6).map(place),digital:(Array.isArray(j.digital)?j.digital:[]).filter(x=>x&&x.place).slice(0,6).map(place),
+    budget:(Array.isArray(j.budget_plan)?j.budget_plan:[]).filter(x=>x&&x.item&&isFinite(+x.amount)&&+x.amount>=0).slice(0,8).map(x=>({item:str(x.item,100),amount:+x.amount,reason:str(x.reason,200)})),caveats:str(j.caveats,400)};}
+
+// concept visual: a layout proof drawn on canvas; the striped photo area describes the shot to produce
+function wrapT(x,t,maxW){const words=String(t).split(/\s+/).filter(Boolean),lines=[];let cur='';for(const w of words){const tr=cur?cur+' '+w:w;if(x.measureText(tr).width>maxW&&cur){lines.push(cur);cur=w;}else cur=tr;}if(cur)lines.push(cur);return lines;}
+function fitT(x,t,weight,size,maxW,maxL){let s=size;for(;s>12;s*=.92){x.font=`${weight} ${Math.round(s)}px Archivo,Arial,sans-serif`;const l=wrapT(x,t,maxW);if(l.length<=maxL&&l.every(q=>x.measureText(q).width<=maxW))return {l,s};}x.font=`${weight} ${Math.round(s)}px Archivo,Arial,sans-serif`;return {l:wrapT(x,t,maxW).slice(0,maxL),s};}
+const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);};
+function drawConcept(c,W,H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),[a,b]=c.palette,ink=lum(a)>.45?'#141416':'#ffffff',pad=W*.07;
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H);
+  const ph={x:pad,y:pad,w:W-pad*2,h:H*.5};x.save();x.beginPath();x.roundRect(ph.x,ph.y,ph.w,ph.h,W*.03);x.clip();x.fillStyle='rgba(255,255,255,.2)';x.fillRect(ph.x,ph.y,ph.w,ph.h);x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=W*.01;for(let i=-ph.h;i<ph.w;i+=W*.05){x.beginPath();x.moveTo(ph.x+i,ph.y+ph.h);x.lineTo(ph.x+i+ph.h,ph.y);x.stroke();}x.restore();
+  const ic=W*.09,icx=W/2,icy=ph.y+ph.h*.3;x.fillStyle=ink;x.globalAlpha=.9;x.beginPath();x.roundRect(icx-ic,icy-ic*.6,ic*2,ic*1.3,ic*.2);x.fill();x.globalAlpha=1;x.fillStyle=a;x.beginPath();x.arc(icx,icy+ic*.05,ic*.42,0,7);x.fill();
+  x.fillStyle=ink;x.textAlign='center';x.textBaseline='top';x.font=`600 ${Math.round(W*.034)}px Archivo,Arial,sans-serif`;let y=icy+ic*.9;for(const l of wrapT(x,'Photo: '+c.visual,ph.w*.86).slice(0,4)){x.fillText(l,W/2,y);y+=W*.044;}
+  x.textAlign='left';let ty=ph.y+ph.h+H*.05;const hd=fitT(x,c.headline||c.title,900,W*.1,W-pad*2,3);for(const l of hd.l){x.fillText(l,pad,ty);ty+=hd.s*1.04;}
+  if(c.sub){const sb=fitT(x,c.sub,400,W*.045,W-pad*2,2);x.globalAlpha=.9;for(const l of sb.l){x.fillText(l,pad,ty+H*.012);ty+=sb.s*1.25;}x.globalAlpha=1;}
+  if(c.cta){x.font=`800 ${Math.round(W*.045)}px Archivo,Arial,sans-serif`;const cw=Math.min(W-pad*2,x.measureText(c.cta).width+W*.1),chh=W*.1,cy=H-pad-chh;x.fillStyle=ink;x.beginPath();x.roundRect(pad,cy,cw,chh,chh/2);x.fill();x.fillStyle=ink==='#ffffff'?a:'#ffffff';x.textBaseline='middle';x.fillText(c.cta,pad+W*.05,cy+chh/2,cw-W*.1);}
+  return cv.toDataURL('image/jpeg',.88);}
+function mockup(url,type,i){if(type==='physical')return `<svg viewBox="0 0 400 300" role="img" aria-label="Concept on a bus shelter poster"><defs><linearGradient id="sky${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient></defs><rect width="400" height="300" fill="url(#sky${i})"/><rect y="250" width="400" height="50" fill="#9aa0a8"/><rect y="246" width="400" height="6" fill="#c9ced4"/><rect x="88" y="40" width="224" height="12" rx="3" fill="#3c3f45"/><rect x="96" y="52" width="6" height="196" fill="#55585e"/><rect x="298" y="52" width="6" height="196" fill="#55585e"/><rect x="104" y="62" width="110" height="130" fill="#cfe9f7" opacity=".5"/><rect x="110" y="196" width="100" height="8" rx="3" fill="#55585e"/><rect x="214" y="58" width="84" height="186" fill="#2a2c30" rx="3"/><image href="${url}" x="218" y="62" width="76" height="178" preserveAspectRatio="none"/></svg>`;
+  return `<svg viewBox="0 0 400 300" role="img" aria-label="Concept on a phone screen"><rect width="400" height="300" fill="#f1e6ee"/><rect x="138" y="10" width="124" height="280" rx="18" fill="#141416"/><image href="${url}" x="146" y="24" width="108" height="192" preserveAspectRatio="none"/><rect x="152" y="228" width="60" height="6" rx="3" fill="#555"/><rect x="152" y="240" width="90" height="6" rx="3" fill="#333"/><rect x="178" y="270" width="44" height="4" rx="2" fill="#444"/></svg>`;}
+
+function view2(){const out=$('#out2'),rec=S.cur;if(!out||!rec)return;const p=rec.plan;
+  if(!p){out.innerHTML=`<div class="box"><h3>What you will get</h3><ul><li>Three new ad concepts with layout visuals, built to fix what went wrong.</li><li>Places and prices for physical ads in your city.</li><li>Platforms and prices for digital ads targeting your city.</li><li>A split of your budget, including production and a small test.</li></ul></div>`;return;}
+  if(p.status==='busy'){out.innerHTML=`<div class="box"><div class="loading"><div class="spin" aria-hidden="true"></div><div><b>Claude is planning the replacement${p.web?' and searching current prices':''}…</b><div class="sub">${p.web?'Live search can take 1 to 3 minutes.':'Usually under a minute.'} <span id="clock2">0 s</span></div></div></div></div>`;return;}
+  if(p.status==='error'){out.innerHTML=`<div class="err"><h3>The plan did not complete</h3><p>${esc(p.error)}</p><button class="btn" type="button" data-act="retry2">Try again</button></div>`;return;}
+  const R=p.result,pi=p.inputs,c=pi.cur,phys=pi.type==='physical';
+  let h=`<div class="box"><h3>Three replacement concepts · ${phys?'physical':'digital'}</h3><p class="sub" style="margin:0">Layout proofs: the striped area describes the photo to shoot or source. Colours and copy are proposals to refine with a designer.</p></div><div class="concepts">${R.concepts.map((k,i)=>`<article class="concept">${mockup(drawConcept(k,phys?600:540,phys?1404:960),pi.type,i)}<div class="body"><h3>${esc(k.title)}</h3><p>${esc(k.idea)}</p><p><span class="k">Headline</span><br>${esc(k.headline)}</p><p><span class="k">Supporting line · call to action</span><br>${esc([k.sub,k.cta].filter(Boolean).join(' · '))}</p><p><span class="k">Visual</span><br>${esc(k.visual)}</p><p><span class="k">Format · placement</span><br>${esc(k.format)} · ${esc(k.placement)}</p><p><span class="k">Fixes</span><br>${esc(k.fixes)}</p></div></article>`).join('')}</div>`;
+  const host=u=>u.replace(/^https:\/\/(www\.)?/,'').split('/')[0];
+  const table=(rows,title)=>`<div class="box"><h3>${title}</h3>${rows.length?`<div class="scroll"><table><thead><tr><th>Place</th><th>Why</th><th>Price</th><th>Source</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.place)}</b></td><td>${esc(x.why)}</td><td class="p">${esc(x.price)}<div class="sub">${esc(x.unit)}</div></td><td class="src">${x.basis==='searched'?`<span class="tagx ok">Searched</span><br><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(host(x.url))}</a>`:x.basis==='unconfirmed'?`<span class="tagx">Source not confirmed</span><br><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(host(x.url))}</a>`:'<span class="tagx">Estimate</span>'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="na">No places returned.</p>'}</div>`;
+  h+=table(phys?R.physical:R.digital,`${phys?'Physical':'Digital'} places and prices in ${esc(pi.city)} (your preference)`)+table(phys?R.digital:R.physical,`${phys?'Digital':'Physical'} places and prices in ${esc(pi.city)}`);
+  const tot=R.budget.reduce((s,x)=>s+x.amount,0),mx=Math.max(...R.budget.map(x=>x.amount),1);
+  h+=`<div class="box plan"><h3>Budget plan · ${fmtMoney(pi.budget,c)}</h3>${R.budget.map(x=>`<div class="r"><span><b style="white-space:normal">${esc(x.item)}</b><div class="sub">${esc(x.reason)}</div></span><b>${fmtMoney(x.amount,c)}</b><div class="bar"><i style="width:${(x.amount/mx*100).toFixed(1)}%"></i></div></div>`).join('')}<p><b>Total planned: ${fmtMoney(tot,c)}</b>${tot>pi.budget*1.01?` <span class="lvl high">Over budget by ${fmtMoney(tot-pi.budget,c)}; scale the items down</span>`:` · ${fmtMoney(pi.budget-tot,c)} left as reserve`}</p></div>`;
+  h+=`<div class="box"><h3>Before you buy</h3><p>${esc(R.caveats)}</p><p class="hint">${p.web?'Prices marked Searched come from the linked pages at the time of the search; confirm with the seller. Prices marked Estimate are typical ranges, not quotes.':'All prices are typical ranges from the AI\'s general knowledge, not live quotes. Confirm with sellers before buying.'}</p><div class="acts"><button class="btn ghost" type="button" data-act="retry2">Generate a new plan</button></div></div>`;
+  out.innerHTML=h;}
+let clock2;
+async function run2(){const rec=S.cur;if(!rec||S.busy2)return;const pi=inputs2(),probs=[];if(!(pi.budget>0))probs.push('enter a budget above zero');if(!pi.city)probs.push('enter a city');
+  if(probs.length){$('#out2').innerHTML=`<div class="err"><b>Before generating, please ${probs.join(' and ')}.</b></div>`;return;}
+  if(!aiReady()){rec.plan={inputs:pi,status:'error',error:noAiMsg()};view2();return;}
+  const web=serverAI&&!sampleFn;S.busy2=true;$('#go2').disabled=true;rec.plan={inputs:pi,status:'busy',web};view2();const t0=Date.now();clearInterval(clock2);clock2=setInterval(()=>{const c=$('#clock2');if(c)c.textContent=Math.round((Date.now()-t0)/1000)+' s';},1000);
+  try{let res;for(let i=0;i<2&&!res;i++){const r=await askAI(prompt2(rec,pi,web),{web,modelTier:'complex'});try{res=norm2(parseJ(r.text),r.sources||[],web);}catch(e){}}
+    if(!res)throw {code:'bad_output',message:'Claude returned a plan CaseClosed could not read, twice. Try again.'};rec.plan={inputs:pi,status:'done',web,result:res,created:Date.now()};
+  }catch(e){rec.plan={inputs:pi,status:'error',web,error:aiErr(e,'plan the replacement')};}
+  clearInterval(clock2);S.busy2=false;await IDB.put(rec);if(S.cur===rec){const g=$('#go2');if(g)g.disabled=false;view2();}renderHistory();}
+
+// ---------- history ----------
+function renderHistory(){const h=$('#history'),list=S.list.slice().sort((a,b)=>b.created-a.created);
+  h.innerHTML=list.length?list.map(x=>`<div class="hcard ${S.cur===x?'on':''}"><img src="${imgURL(x)}" alt=""><button type="button" data-open="${x.id}"><b>${esc(x.inputs.name||'Ad')}</b><div class="sub">${x.status==='done'?`${x.decision.score??'–'}/100 · ${VERDICT[x.decision.verdict]}${x.plan&&x.plan.status==='done'?' · plan ready':''}`:x.status==='error'?'Failed, open to retry':x.status==='busy'?'Analysing…':'Not evaluated'}</div><div class="sub">${new Date(x.created).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</div></button><button type="button" class="x" data-del="${x.id}" aria-label="Delete this case">✕</button></div>`).join(''):`<p class="hint">No cases yet.${IDB.ok?'':' This browser is blocking storage, so history will not survive a refresh.'}</p>`;}
+$('#history').addEventListener('click',async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+  if(o){S.cur=S.list.find(x=>x.id===o.dataset.open)||null;view1();render2();renderHistory();$('#start').scrollIntoView({behavior:'smooth'});}
+  if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Delete?';setTimeout(()=>{d.dataset.sure='';d.textContent='✕';},3000);return;}
+    const id=d.dataset.del;if(S.cur&&S.cur.id===id&&(S.busy||S.busy2))return;S.list=S.list.filter(x=>x.id!==id);if(S.cur&&S.cur.id===id)S.cur=null;urls.delete(id);await IDB.del(id);view1();render2();renderHistory();}});
+
+// ---------- wiring ----------
+$('#out1').addEventListener('click',e=>{const b=e.target.closest('[data-act="retry"]');if(b&&S.cur)run1(S.cur);});
+$('#s2Body').addEventListener('click',e=>{const t=e.target.closest('#s2Type button');if(t){[...$('#s2Type').children].forEach(x=>x.setAttribute('aria-pressed',x===t));return;}if(e.target.closest('[data-act="retry2"]'))run2();});
+$('#s2Body').addEventListener('submit',e=>{e.preventDefault();run2();});
+$('#s1Type').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setType(b.dataset.v);save1();}});
+async function setFile(file){const n=$('#name1');$('#prev1').classList.remove('hide');if(!file)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){n.textContent='Please upload a PNG, JPG or WebP image.';return;}if(file.size>15*1024*1024){n.textContent='That image is over 15 MB. Please upload a smaller file.';return;}
+  try{const blob=await prepImage(file);S.draft={id:'__draft',image:blob,name:file.name,created:Date.now(),inputs:{}};urls.delete('__draft');await IDB.put(S.draft);showDraft();}catch(e){n.textContent='That image could not be read. Try another file.';}}
+function showDraft(){if(!S.draft){$('#prev1').classList.add('hide');return;}$('#prev1').classList.remove('hide');$('#thumb1').src=imgURL(S.draft);$('#name1').textContent=S.draft.name+' · ready';}
+$('#rm1').onclick=async()=>{S.draft=null;urls.delete('__draft');$('#s1File').value='';await IDB.del('__draft');showDraft();};$('#s1File').onchange=e=>setFile(e.target.files[0]);
+const dz=$('#drop1');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on');}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on');}));dz.addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
+$('#f1').addEventListener('input',save1);$('#f1').addEventListener('change',save1);
+$('#f1').addEventListener('submit',e=>{e.preventDefault();const inp=inputs1(),probs=[],st=parseDay(inp.start);
+  if(!S.draft)probs.push(inp.type==='digital'?'upload a screenshot of the ad':'upload a photo of the ad');if(!inp.name)probs.push('enter the product or ad name');if(!inp.aud)probs.push('describe the target audience');
+  if(!st)probs.push('enter the start date');else if(st>parseDay(todayStr()))probs.push('use a start date that is not in the future');
+  if(inp.spent==null)probs.push('enter how much has been spent so far (0 if nothing)');
+  if(!(inp.hi>=1&&inp.hi<=100&&inp.lo>=0&&inp.lo<inp.hi))probs.push('set the weak line below the strong line');
+  if(inp.clicks!=null&&inp.impr!=null&&inp.clicks>inp.impr)probs.push('check the clicks, they are more than the impressions');
+  if(probs.length){$('#out1').innerHTML=`<div class="err"><b>Before investigating, please ${probs.join(', ')}.</b></div>`;return;}
+  const rec={id:'r'+Date.now(),created:Date.now(),inputs:inp,image:S.draft.image,name:S.draft.name,status:'new',plan:null};S.list.unshift(rec);run1(rec);});
+
+// ---------- start ----------
+$('#s1Start').max=todayStr();load1();view1();render2();renderAiStatus();
+(async()=>{try{const s=await window.claude?.use?.('sample');if(s){const lim=await s.limits?.();if(!lim||lim.images)sampleFn=s;}}catch(e){}aiChecked++;renderAiStatus();render2();})();
+(async()=>{try{if(/^https?:$/.test(location.protocol)){const r=await fetch('/api/health',{cache:'no-store'});if(r.ok){const j=await r.json();if(j.ai)serverAI=true;else aiMsg='The CaseClosed server is running but has no Claude API credentials: '+(j.message||'run `ant auth login` or set ANTHROPIC_API_KEY, then restart server.py.');}}}catch(e){}aiChecked++;renderAiStatus();render2();})();
+(async()=>{const all=(await IDB.all())||[];S.draft=all.find(x=>x.id==='__draft')||null;
+  S.list=all.filter(x=>x.id!=='__draft').map(x=>{if(x.status==='busy'){x.status='error';x.error='The page was closed or refreshed during the analysis. Run it again.';}if(x.plan&&x.plan.status==='busy'){x.plan.status='error';x.plan.error='The page was closed during planning. Generate it again.';}return x;});
+  showDraft();S.cur=S.list.sort((a,b)=>b.created-a.created)[0]||null;view1();render2();renderHistory();})();
+}
+</script>
+</body>
+</html>
